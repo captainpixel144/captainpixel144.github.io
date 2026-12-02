@@ -639,8 +639,18 @@
             `https://flawtantaedu-my.sharepoint.com/personal/ug_31146395_f-law_tanta_edu_eg/_layouts/15/download.aspx?SourceUrl=/personal/ug_31146395_f-law_tanta_edu_eg/Documents/d/${id}/${season}/${episode}`,
             "https://coder4qwert.github.io/motion/cookies.txt"
             );
+            
 
-
+        }
+        
+        function buildDownloadEnvironment(id,name,season,episode){
+        
+            Android.downloadVideo(
+            `${name} season ${season} episode ${episode}`,
+            `https://flawtantaedu-my.sharepoint.com/personal/ug_31146395_f-law_tanta_edu_eg/_layouts/15/download.aspx?SourceUrl=/personal/ug_31146395_f-law_tanta_edu_eg/Documents/d/${id}/${season}/${episode}`,
+            "https://coder4qwert.github.io/motion/cookies.txt"
+            );
+        
 
         }
 
@@ -709,6 +719,7 @@
                 }
                 console.log("Download");
                 console.log(season,episode);
+                buildDownloadEnvironment(title.id,title.title,season,episode);
                 
             }else if(title.type=="Arabic-Movie" || title.type=="Foreign-Movie"){
 
