@@ -618,6 +618,7 @@
         }
 
         function buildPlayEnvironment(id,season,episode){
+        /*
             div = document.createElement("div");
             div.setAttribute("class","videoPlayerEnvironment");
             div.setAttribute("id","videoPlayerEnvironment");
@@ -631,6 +632,11 @@
             
             `;
             document.body.appendChild(div);
+            */
+            Android.openPlayer(
+            `https://flawtantaedu-my.sharepoint.com/personal/ug_31146395_f-law_tanta_edu_eg/_layouts/15/download.aspx?SourceUrl=/personal/ug_31146395_f-law_tanta_edu_eg/Documents/d/${id}/${season}/${episode}`,
+            "https://coder4qwert.github.io/motion/cookies.txt"
+            );
 
 
 
