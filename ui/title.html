@@ -645,8 +645,18 @@
         
         function buildDownloadEnvironment(id,name,season,episode){
         
+        // 1. تنظيف الاسم من الرموز الممنوعة في أنظمة الملفات (/ \ : * ? " < > |)
+            const cleanName = name.replace(/[\\/:*?"<>|]/g, '').trim();
+            
+            // 2. تنسيق رقم الموسم والحلقة ليصبح خانتين (مثلاً: 1 تصبح 01)
+            const formattedSeason = String(season).padStart(2, '0');
+            const formattedEpisode = String(episode).padStart(2, '0');
+            
+            // 3. دمج الاسم النهائي
+            const fileName = `${cleanName} - S${formattedSeason}E${formattedEpisode}.mp4` 
+        
             Android.downloadVideo(
-            `${name} season ${season} episode ${episode}`,
+            fileName,
             `https://flawtantaedu-my.sharepoint.com/personal/ug_31146395_f-law_tanta_edu_eg/_layouts/15/download.aspx?SourceUrl=/personal/ug_31146395_f-law_tanta_edu_eg/Documents/d/${id}/${season}/${episode}`,
             "https://coder4qwert.github.io/motion/cookies.txt"
             );
