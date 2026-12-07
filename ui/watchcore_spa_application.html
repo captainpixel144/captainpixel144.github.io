@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بِكْسِل - watchCore</title>
+    <!-- مكتبة الأيقونات -->
+    <link rel="stylesheet" href="./3rdparty/fontawesome-free-6.7.2-web/css/all.min.css"/>
+    <!-- ملف الأدوات والترجمة والتخزين المحلي -->
+    <script src="./assets/js/watchCore.js" charset="UTF-8" type="text/javascript"></script>
+
+    <style>
+        /* =========================================
+           1. المتغيرات والخطوط والتنسيقات العامة
+           ========================================= */
+        @font-face {
+            font-family: 'MyBoldFont';
+            src: url('./assets/fonts/bold.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        :root {
+            --watchCore-bg: #000000;
+            --watchCore-navbar: #080808;
+            --watchCore-card: #141414;
+            --watchCore-primary: #6FAF45;
+            --watchCore-primary-hover: #568F35;
+            --watchCore-text: #FFFFFF;
+            --watchCore-text-muted: #A0A0A0;
+            --watchCore-border: #262626;
+            --sidebar-width: 260px;
+            --navbar-height: 65px;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scrollbar-width: thin;
+            scrollbar-color: var(--watchCore-primary) var(--watchCore-navbar);
+        }
+
+        body, input, select, textarea, button {
+            font-family: 'MyBoldFont', 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--watchCore-navbar); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background-color: var(--watchCore-primary); border-radius: 4px; border: 2px solid var(--watchCore-navbar); }
+        ::-webkit-scrollbar-thumb:hover { background-color: var(--watchCore-primary-hover); }
+
+        body {
+            background-color: var(--watchCore-bg);
+            color: var(--watchCore-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+            padding-top: var(--navbar-height);
+        }
+
+        /* إخفاء وإظهار العروض (Views) في نظام SPA */
+        .spa-view {
+            display: none;
+            animation: fadeIn 0.25s ease-out;
+        }
+        .spa-view.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* =========================================
+           2. الشريط العلوي والقائمة الجانبية
+           ========================================= */
+        .main-header {
+            background-color: var(--watchCore-navbar);
+            padding: 10px 30px;
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--watchCore-border);
+            height: var(--navbar-height);
+        }
+
+        .header-left, .header-right { display: flex; align-items: center; }
+
+        .logo a {
+            color: var(--watchCore-primary);
+            font-size: 1.7rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            margin-right: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .desktop-nav { list-style: none; display: flex; margin-right: 30px; }
+        .desktop-nav li { margin-left: 25px; }
+        .desktop-nav a {
+            color: var(--watchCore-text-muted);
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 500;
+            padding: 5px 0;
+            transition: color 0.3s ease;
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        .desktop-nav a:hover, .desktop-nav a.active { color: var(--watchCore-text); }
+        .desktop-nav a.active::after {
+            content: ''; position: absolute; width: 60%; height: 2px;
+            bottom: -5px; right: 20%; background-color: var(--watchCore-primary);
+        }
+
+        .header-icons { display: flex; align-items: center; }
+        .header-icons button, .header-icons a {
+            background: transparent; border: none; color: var(--watchCore-text-muted);
+            font-size: 1.4rem; margin-right: 20px; cursor: pointer;
+            transition: color 0.3s ease; text-decoration: none;
+        }
+        .header-icons button:hover, .header-icons a:hover { color: var(--watchCore-text); }
+
+        #sidebar-toggle {
+            display: none; margin-right: 15px; font-size: 1.6rem;
+            background: transparent; border: none; color: var(--watchCore-text-muted); cursor: pointer;
+        }
+
+        #sidebar {
+            position: fixed; top: 0; right: calc(-1 * var(--sidebar-width));
+            width: var(--sidebar-width); height: 100%; background-color: var(--watchCore-navbar);
+            padding: 70px 25px 25px; box-shadow: -5px 0 15px rgba(0,0,0,0.3);
+            z-index: 1100; transition: right 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            overflow-y: auto;
+        }
+        #sidebar.open { right: 0; }
+        #sidebar .close-btn {
+            position: absolute; top: 15px; left: 20px; color: var(--watchCore-text-muted);
+            font-size: 2.2rem; cursor: pointer; background: transparent; border: none;
+        }
+        .mobile-nav { list-style: none; padding: 0; }
+        .mobile-nav li { margin-bottom: 10px; }
+        .mobile-nav a {
+            color: var(--watchCore-text-muted); text-decoration: none; font-size: 1.1rem;
+            padding: 12px 15px; display: flex; align-items: center; gap: 12px;
+            border-radius: 6px; transition: all 0.3s ease; cursor: pointer;
+        }
+        .mobile-nav a:hover, .mobile-nav a.active {
+            color: var(--watchCore-text); background-color: rgba(255, 255, 255, 0.08);
+        }
+
+        #overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.75); z-index: 1050; display: none; opacity: 0;
+            transition: opacity 0.35s ease-in-out;
+        }
+        #overlay.show { display: block; opacity: 1; }
+
+        /* شريط البحث */
+        #search-bar-container {
+            display: none; align-items: center; width: 100%; height: 100%;
+            padding: 0 15px; position: relative; background-color: var(--watchCore-navbar);
+        }
+        .main-header.search-active .header-left,
+        .main-header.search-active .header-right { display: none; }
+        .main-header.search-active #search-bar-container { display: flex; }
+
+        #search-bar-container .search-icon-inside {
+            position: absolute; right: 25px; top: 50%; transform: translateY(-50%);
+            color: var(--watchCore-text-muted); pointer-events: none;
+        }
+        #search-input {
+            flex-grow: 1; height: 40px; padding: 5px 40px 5px 15px;
+            background-color: var(--watchCore-bg); border: 1px solid var(--watchCore-border);
+            border-radius: 20px; color: var(--watchCore-text); font-size: 1rem;
+            outline: none; margin-left: 10px;
+        }
+        #search-close-btn {
+            background: transparent; border: none; color: var(--watchCore-text-muted);
+            font-size: 1.6rem; cursor: pointer; padding: 5px;
+        }
+
+        /* =========================================
+           3. عرض الصفحة الرئيسية (Home View)
+           ========================================= */
+        #watch-tonight-hero {
+            height: calc(85vh - var(--navbar-height));
+            min-height: 480px;
+            width: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 50px 7%;
+            text-align: right;
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+        }
+        #watch-tonight-hero .overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to left, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.55) 45%, rgba(0, 0, 0, 0.1) 100%);
+            z-index: 1;
+        }
+        #watch-tonight-hero .content-container {
+            position: relative; z-index: 2; max-width: 600px;
+        }
+        #watch-tonight-hero .main-title {
+            font-size: clamp(2.2rem, 5vw, 4rem);
+            color: var(--watchCore-primary);
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+        #watch-tonight-hero .hero-title { font-size: clamp(1.4rem, 3.5vw, 2rem); margin-bottom: 8px; }
+        #watch-tonight-hero .hero-details { font-size: 0.95rem; color: var(--watchCore-text-muted); margin-bottom: 15px; }
+        #watch-tonight-hero .hero-details span { margin-left: 12px; }
+        #watch-tonight-hero .hero-synopsis {
+            font-size: 0.95rem; line-height: 1.7; margin-bottom: 22px; color: #e0e6f0;
+            display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        #watch-tonight-hero .watch-button {
+            padding: 10px 25px; font-size: 1.05rem; font-weight: 700;
+            color: var(--watchCore-bg); background-color: var(--watchCore-text);
+            border: none; border-radius: 6px; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 8px; transition: transform 0.2s ease;
+        }
+        #watch-tonight-hero .watch-button:hover { transform: scale(1.04); }
+
+        #main-content { padding: 35px 30px 40px; }
+        .content-row { margin-bottom: 35px; }
+        .content-row h2 { font-size: clamp(1.3rem, 3vw, 1.6rem); margin-bottom: 15px; padding-right: 5px; }
+
+        .title-carousel {
+            display: flex; overflow-x: auto; overflow-y: hidden;
+            padding-bottom: 15px; gap: 15px; scroll-snap-type: x mandatory;
+        }
+        .title-carousel-card {
+            flex: 0 0 auto;
+            width: clamp(135px, 15vw, 175px);
+            background-color: var(--watchCore-card);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            cursor: pointer;
+            scroll-snap-align: start;
+            border: 1px solid var(--watchCore-border);
+        }
+        .title-carousel-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            border-color: var(--watchCore-primary);
+        }
+        .title-carousel-card img {
+            width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block; background-color: #1c1c1c;
+        }
+
+        /* شبكة نتائج البحث أو التصنيفات */
+        .grid-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+        .grid-results .title-carousel-card { width: 100%; }
+
+        /* =========================================
+           4. عرض تفاصيل الفيلم/المسلسل (Title View)
+           ========================================= */
+        #view-title {
+            padding: 25px 15px 50px;
+        }
+
+        .back-bar {
+            max-width: 900px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+        }
+        .btn-back {
+            background-color: var(--watchCore-card);
+            color: var(--watchCore-text);
+            border: 1px solid var(--watchCore-border);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s ease;
+        }
+        .btn-back:hover { border-color: var(--watchCore-primary); color: var(--watchCore-primary); }
+
+        .title-details-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 22px;
+            background-color: var(--watchCore-card);
+            border-radius: 10px;
+            border: 1px solid var(--watchCore-border);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .poster-container { text-align: center; }
+        .title-poster {
+            max-width: 180px; width: 100%; height: auto;
+            border-radius: 8px; border: 2px solid var(--watchCore-border);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+        .title-info { flex: 1; }
+        .title-title { font-size: 1.8rem; color: #fff; margin-bottom: 12px; }
+        .title-meta {
+            display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 20px;
+            color: var(--watchCore-text-muted); font-size: 0.95rem;
+        }
+        .title-meta span { display: flex; align-items: center; gap: 6px; }
+        .title-meta i { color: var(--watchCore-primary); }
+        .title-genres { display: flex; flex-wrap: wrap; gap: 6px; }
+        .title-genres span {
+            background-color: var(--watchCore-border); padding: 3px 10px;
+            border-radius: 6px; color: var(--watchCore-text); font-size: 0.85rem;
+        }
+
+        .action-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 25px; }
+        .action-buttons button {
+            padding: 10px 18px; background-color: var(--watchCore-primary); color: #fff;
+            border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem;
+            display: inline-flex; align-items: center; gap: 8px; transition: background-color 0.2s ease;
+        }
+        .action-buttons button:hover { background-color: var(--watchCore-primary-hover); }
+        .action-buttons button.secondary-btn {
+            background-color: #222; border: 1px solid var(--watchCore-border);
+        }
+        .action-buttons button.secondary-btn.is-fav {
+            border-color: #e74c3c; color: #e74c3c;
+        }
+
+        .description-section h2 {
+            font-size: 1.25rem; margin-bottom: 10px; padding-bottom: 6px;
+            border-bottom: 1px solid var(--watchCore-border);
+        }
+        .title-description { color: var(--watchCore-text-muted); font-size: 0.95rem; text-align: justify; }
+
+        #error-message {
+            display: none; color: #ff6b6b; text-align: center; padding: 30px;
+            font-size: 1.15rem; background-color: var(--watchCore-card);
+            border: 1px solid var(--watchCore-border); border-radius: 8px;
+            max-width: 500px; margin: 20px auto;
+        }
+
+        /* المواسم والحلقات */
+        #seasons-container {
+            display: none; position: relative; height: 50px;
+            max-width: 900px; margin: 12px auto 0; border-radius: 10px;
+        }
+        #seasons-container::after {
+            content: '\25bc'; font-size: 20px; width: 46px; height: 30px; line-height: 30px;
+            position: absolute; background-color: var(--watchCore-primary); color: #fff;
+            left: 14px; top: 50%; transform: translateY(-50%);
+            text-align: center; border-radius: 8px; pointer-events: none;
+        }
+        #seasons {
+            height: 100%; width: 100%; border-radius: 10px; border: 1px solid var(--watchCore-border);
+            font-size: 20px; padding: 0 15px; color: var(--watchCore-text);
+            background-color: var(--watchCore-card); appearance: none; cursor: pointer;
+        }
+
+        #episodes {
+            display: none; max-width: 900px; margin: 12px auto 0;
+            height: 225px; flex-direction: row; flex-wrap: nowrap;
+            overflow-x: auto; overflow-y: hidden; gap: 8px; padding-bottom: 8px;
+        }
+        .episode {
+            position: relative; width: 150px; height: 215px;
+            background-color: var(--watchCore-card); flex: 0 0 auto;
+            cursor: pointer; border-radius: 8px; overflow: hidden;
+            border: 2px solid transparent; transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .episode img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .episode .epiLabel {
+            position: absolute; top: 0; right: 0; width: 52px; height: 26px;
+            color: #fff; background-color: rgba(8, 8, 8, 0.85);
+            display: flex; justify-content: center; align-items: center; font-size: 0.85rem;
+        }
+        .episode .episodeNumber {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-size: 22px; color: #fff; background-color: rgba(8, 8, 8, 0.85);
+            padding: 5px 12px; border-radius: 10px;
+        }
+        .episode.selected { border-color: var(--watchCore-primary); }
+        .episode.selected .episodeNumber { background-color: var(--watchCore-primary); }
+
+        /* =========================================
+           5. عرض صفحة حول التطبيق (About View)
+           ========================================= */
+        #view-about { padding: 30px 15px 50px; }
+        .about-container { max-width: 900px; margin: 0 auto; }
+        .about-section {
+            margin-bottom: 30px; padding: 25px; background-color: var(--watchCore-card);
+            border: 1px solid var(--watchCore-border); border-radius: 10px;
+        }
+        .about-section h2 {
+            color: var(--watchCore-primary); font-size: 1.8rem; margin-bottom: 20px;
+            text-align: center; border-bottom: 1px solid var(--watchCore-border); padding-bottom: 10px;
+        }
+        .features-list { list-style: none; }
+        .features-list li {
+            background-color: rgba(255, 255, 255, 0.04); padding: 14px; margin-bottom: 12px;
+            border-radius: 6px; border-right: 4px solid var(--watchCore-primary);
+            display: flex; align-items: center; gap: 12px;
+        }
+        .features-list i { color: var(--watchCore-primary); font-size: 1.1rem; }
+        .social-links { text-align: center; margin-top: 15px; }
+        .social-links a {
+            color: var(--watchCore-text-muted); font-size: 2.3rem; margin: 0 15px;
+            transition: color 0.3s ease, transform 0.3s ease; display: inline-block;
+        }
+        .social-links a:hover { color: var(--watchCore-primary); transform: scale(1.1); }
+
+        /* =========================================
+           6. التجاوب مع الشاشات الصغيرة
+           ========================================= */
+        @media (min-width: 768px) {
+            .title-details-container { flex-direction: row; align-items: flex-start; gap: 30px; }
+            .poster-container { text-align: right; }
+            .title-title { font-size: 2.2rem; }
+        }
+        @media (max-width: 992px) {
+            .desktop-nav { display: none; }
+            #sidebar-toggle { display: block; }
+            #watch-tonight-hero {
+                height: 75vh; min-height: 400px; padding: 30px 5%;
+                align-items: flex-end; text-align: center;
+            }
+            #watch-tonight-hero .overlay {
+                background: linear-gradient(to top, var(--watchCore-bg) 15%, rgba(0, 0, 0, 0.65) 55%, rgba(0, 0, 0, 0.1) 100%);
+            }
+            #watch-tonight-hero .content-container { max-width: 100%; }
+            #main-content { padding: 25px 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== الشريط العلوي ==================== -->
+    <header class="main-header" id="main-header">
+        <div class="header-left">
+            <button id="sidebar-toggle" aria-label="فتح القائمة"><i class="fas fa-bars"></i></button>
+            <div class="logo">
+                <a onclick="Router.navigate('home')"> بِكْسِل <i class="fa-solid fa-square"></i> </a>
+            </div>
+            <nav>
+                <ul class="desktop-nav" id="desktop-nav">
+                    <li><a data-nav="home" class="active" onclick="Router.navigate('home')"><i class="fas fa-home"></i> الرئيسية</a></li>
+                    <li><a data-nav="series" onclick="Router.filterCategory('series')"><i class="fas fa-tv"></i> مسلسلات</a></li>
+                    <li><a data-nav="movies" onclick="Router.filterCategory('movies')"><i class="fas fa-film"></i> أفلام</a></li>
+                    <li><a data-nav="theatrical" onclick="Router.filterCategory('theatrical')"><i class="fas fa-theater-masks"></i> مسرحيات</a></li>
+                    <li><a data-nav="fav" onclick="Router.filterCategory('fav')"><i class="fas fa-heart"></i> المفضلة</a></li>
+                    <li><a data-nav="about" onclick="Router.navigate('about')"><i class="fas fa-info-circle"></i> حول</a></li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="header-right header-icons">
+            <button aria-label="بحث" id="search-trigger-btn"><i class="fas fa-search"></i></button>
+        </div>
+
+        <!-- شريط البحث -->
+        <div id="search-bar-container">
+            <i class="fas fa-search search-icon-inside"></i>
+            <input type="search" id="search-input" placeholder="ابحث عن فيلم، مسلسل، مسرحية..." aria-label="بحث">
+            <button id="search-close-btn" aria-label="إغلاق البحث"><i class="fas fa-times"></i></button>
+        </div>
+    </header>
+
+    <!-- ==================== القائمة الجانبية للهواتف ==================== -->
+    <aside id="sidebar">
+        <button id="sidebar-close-btn" class="close-btn" aria-label="إغلاق القائمة"><i class="fas fa-times"></i></button>
+        <nav>
+            <ul class="mobile-nav" id="mobile-nav">
+                <li><a data-nav="home" class="active" onclick="Router.navigate('home'); UI.closeSidebar();"><i class="fas fa-home"></i> الرئيسية</a></li>
+                <li><a data-nav="series" onclick="Router.filterCategory('series'); UI.closeSidebar();"><i class="fas fa-tv"></i> مسلسلات</a></li>
+                <li><a data-nav="movies" onclick="Router.filterCategory('movies'); UI.closeSidebar();"><i class="fas fa-film"></i> أفلام</a></li>
+                <li><a data-nav="theatrical" onclick="Router.filterCategory('theatrical'); UI.closeSidebar();"><i class="fas fa-theater-masks"></i> مسرحيات</a></li>
+                <li><a data-nav="fav" onclick="Router.filterCategory('fav'); UI.closeSidebar();"><i class="fas fa-heart"></i> المفضلة</a></li>
+                <li><a data-nav="about" onclick="Router.navigate('about'); UI.closeSidebar();"><i class="fas fa-info-circle"></i> حول</a></li>
+            </ul>
+        </nav>
+    </aside>
+    <div id="overlay" onclick="UI.closeSidebar()"></div>
+
+    <!-- ==========================================================
+         العرض الأول: الصفحة الرئيسية (HOME VIEW)
+         ========================================================== -->
+    <div id="view-home" class="spa-view active">
+        <section id="watch-tonight-hero">
+            <div class="overlay"></div>
+            <div class="content-container">
+                <h1 class="main-title">شاهد الليلة</h1>
+                <div class="hero-info" id="hero-info" data-hero-id="">
+                    <h2 class="hero-title" id="hero-title">جارٍ التحميل...</h2>
+                    <p class="hero-details">
+                        <span><i class="fas fa-grip-horizontal"></i> <span id="hero-genre">---</span></span>
+                        <span><i class="fas fa-calendar-alt"></i> <span id="hero-year">---</span></span>
+                        <span><i class="fas fa-star"></i> <span id="hero-rating">---</span></span>
+                    </p>
+                    <p class="hero-synopsis" id="hero-description"></p>
+                    <button class="watch-button" id="hero-watch-button">
+                        <i class="fas fa-play"></i> شاهد الآن
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <main id="main-content">
+            <!-- يتم حقن صفوف الكاروسيل أو نتائج الفلترة والبحث هنا -->
+        </main>
+    </div>
+
+    <!-- ==========================================================
+         العرض الثاني: صفحة تفاصيل العمل (TITLE VIEW)
+         ========================================================== -->
+    <div id="view-title" class="spa-view">
+        <div class="back-bar">
+            <button class="btn-back" onclick="Router.goBack()">
+                <i class="fas fa-arrow-right"></i> رجوع
+            </button>
+        </div>
+
+        <div id="title-details-container" class="title-details-container">
+            <div class="poster-container">
+                <img id="title-poster" src="" alt="بوستر العمل" class="title-poster">
+            </div>
+            <div class="title-info">
+                <h1 id="title-title" class="title-title"></h1>
+                <div class="title-meta">
+                    <span><i class="fas fa-star"></i> <span id="title-rating"></span></span>
+                    <span><i class="fas fa-calendar-alt"></i> <span id="title-year"></span></span>
+                    <div id="genres-info" class="title-genres"></div>
+                </div>
+                <div class="action-buttons">
+                    <button id="fav-button" class="secondary-btn" onclick="TitleController.toggleFav()">
+                        <i class="fas fa-heart"></i> <span>أضف للمفضلة</span>
+                    </button>
+                    <button id="play-button" onclick="TitleController.play()">
+                        <i class="fas fa-play"></i> تشغيل
+                    </button>
+                    <button id="download-button" onclick="TitleController.download()">
+                        <i class="fas fa-download"></i> تنزيل
+                    </button>
+                </div>
+                <div class="description-section">
+                    <h2><i class="fas fa-info-circle"></i> الوصف</h2>
+                    <p id="title-description" class="title-description"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="error-message"></div>
+
+        <div id="seasons-container">
+            <select id="seasons" onchange="TitleController.onSeasonChange()"></select>
+        </div>
+
+        <div id="episodes"></div>
+    </div>
+
+    <!-- ==========================================================
+         العرض الثالث: صفحة حول التطبيق (ABOUT VIEW)
+         ========================================================== -->
+    <div id="view-about" class="spa-view">
+        <div class="back-bar">
+            <button class="btn-back" onclick="Router.goBack()">
+                <i class="fas fa-arrow-right"></i> رجوع
+            </button>
+        </div>
+        <div class="about-container">
+            <section class="about-section">
+                <h2><i class="fas fa-circle-info"></i> عن التطبيق</h2>
+                <ul class="features-list">
+                    <li><i class="fas fa-film"></i> <span>مكتبة متجددة من الأفلام والمسلسلات والمسرحيات.</span></li>
+                    <li><i class="fas fa-bolt"></i> <span>تصفح فوري وسلس بتقنية الصفحة الواحدة مع حفظ كامل لحالة التصفح.</span></li>
+                    <li><i class="fas fa-tv"></i> <span>دعم جودات عرض عالية وتجربة مشاهدة متكاملة.</span></li>
+                    <li><i class="fas fa-download"></i> <span>إمكانية تحميل الحلقات والأفلام للمشاهدة بدون إنترنت.</span></li>
+                </ul>
+            </section>
+            <section class="about-section">
+                <h2><i class="fas fa-share-alt"></i> تابعنا على</h2>
+                <div class="social-links">
+                    <a href="#" aria-label="فيسبوك"><i class="fab fa-facebook-square"></i></a>
+                    <a href="#" aria-label="انستغرام"><i class="fab fa-instagram-square"></i></a>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- ==========================================================
+         منطق التطبيق (SPA Architecture)
+         ========================================================== -->
+    <script>
+        /**
+         * 1. طبقة البيانات والذاكرة المؤقتة (Data Store & Cache)
+         * تخزن manifest.json وملفات العناصر من 1 إلى 20 في الذاكرة لمنع إعادة التحميل عند الرجوع
+         */
+        const DataStore = {
+            manifest: null,
+            itemsCache: {}, // تخزين كائنات JSON حسب ID: { "1": {...}, "2": {...} }
+            TOTAL_ITEMS: 20,
+
+            // مسارات الملفات (يمكنك تعديلها بسهولة هنا لتوافق مساراتك)
+            paths: {
+                manifest: 'manifest.json',
+                item: (id) => `/data/item/${id}.json`,
+                streamUrl: (id, season, episode) =>
+                    `https://flawtantaedu-my.sharepoint.com/personal/ug_31146395_f-law_tanta_edu_eg/_layouts/15/download.aspx?SourceUrl=/personal/ug_31146395_f-law_tanta_edu_eg/Documents/d/${id}/${season}/${episode}`,
+                cookiesUrl: 'https://captainpixel144.github.io/cookies'
+            },
+
+            async loadManifest() {
+                if (this.manifest) return this.manifest;
+                const response = await fetch(this.paths.manifest);
+                if (!response.ok) throw new Error('فشل تحميل manifest.json');
+                this.manifest = await response.json();
+                return this.manifest;
+            },
+
+            async loadItem(id) {
+                const key = String(id);
+                if (this.itemsCache[key]) return this.itemsCache[key];
+
+                const response = await fetch(this.paths.item(key));
+                if (!response.ok) throw new Error(`لم يتم العثور على العنصر ${key}`);
+                const data = await response.json();
+                data.id = key;
+                this.itemsCache[key] = data;
+                return data;
+            },
+
+            // تحميل جميع العناصر (1 إلى 20) للبحث والفلترة الفورية
+            async loadAllItems() {
+                const promises = [];
+                for (let i = 1; i <= this.TOTAL_ITEMS; i++) {
+                    promises.push(this.loadItem(i).catch(() => null));
+                }
+                const results = await Promise.all(promises);
+                return results.filter(Boolean);
+            }
+        };
+
+        /**
+         * 2. إدارة الحالة والتنقل (SPA Router & State Manager)
+         * يحافظ على DOM الصفحة الرئيسية وموضع التمرير عند الانتقال والرجوع
+         */
+        const Router = {
+            currentView: 'home',
+            savedHomeScrollY: 0,
+            currentFilter: 'all',
+
+            init() {
+                // الاستماع لزر الرجوع في المتصفح أو هاتف أندرويد (WebView.goBack)
+                window.addEventListener('popstate', (event) => {
+                    const state = event.state || { view: 'home' };
+                    this.renderState(state, false);
+                });
+
+                // التحقق من الرابط الابتدائي إن وجد
+                const params = new URLSearchParams(window.location.search);
+                const initialId = params.get('id');
+                if (initialId) {
+                    history.replaceState({ view: 'title', id: initialId }, '', `?id=${initialId}`);
+                    this.renderState({ view: 'title', id: initialId }, false);
+                } else {
+                    history.replaceState({ view: 'home' }, '', window.location.pathname);
+                    this.renderState({ view: 'home' }, false);
+                }
+            },
+
+            navigate(view, params = {}) {
+                // حفظ موضع التمرير قبل مغادرة الصفحة الرئيسية
+                if (this.currentView === 'home' && view !== 'home') {
+                    this.savedHomeScrollY = window.scrollY;
+                }
+
+                const state = { view, ...params };
+                const url = view === 'title' && params.id ? `?id=${params.id}` : `#${view}`;
+                history.pushState(state, '', url);
+                this.renderState(state, true);
+            },
+
+            goBack() {
+                if (window.history.length > 1) {
+                    window.history.back();
+                } else {
+                    this.navigate('home');
+                }
+            },
+
+            renderState(state, isForward) {
+                const targetView = state.view || 'home';
+                this.currentView = targetView;
+
+                // تبديل العرض النشط دون تدمير عناصر الصفحة الرئيسية
+                document.querySelectorAll('.spa-view').forEach(el => el.classList.remove('active'));
+
+                if (targetView === 'home') {
+                    document.getElementById('view-home').classList.add('active');
+                    this.updateActiveNav(this.currentFilter === 'all' ? 'home' : this.currentFilter);
+                    // استعادة موضع التمرير الدقيق عند الرجوع
+                    requestAnimationFrame(() => {
+                        window.scrollTo({ top: this.savedHomeScrollY, behavior: 'instant' });
+                    });
+                } else if (targetView === 'title') {
+                    document.getElementById('view-title').classList.add('active');
+                    window.scrollTo({ top: 0, behavior: 'instant' });
+                    TitleController.open(state.id);
+                } else if (targetView === 'about') {
+                    document.getElementById('view-about').classList.add('active');
+                    this.updateActiveNav('about');
+                    window.scrollTo({ top: 0, behavior: 'instant' });
+                }
+            },
+
+            updateActiveNav(navKey) {
+                document.querySelectorAll('[data-nav]').forEach(link => {
+                    link.classList.toggle('active', link.getAttribute('data-nav') === navKey);
+                });
+            },
+
+            async filterCategory(category) {
+                this.currentFilter = category;
+                this.savedHomeScrollY = 0;
+                if (this.currentView !== 'home') {
+                    this.navigate('home');
+                }
+                this.updateActiveNav(category);
+                await HomeController.renderCategory(category);
+            }
+        };
+
+        /**
+         * 3. متحكم الصفحة الرئيسية (Home Controller)
+         */
+        const HomeController = {
+            isHomeBuilt: false,
+
+            async init() {
+                try {
+                    const manifest = await DataStore.loadManifest();
+                    this.renderHero(manifest['watch-tonight-hero']);
+                    await this.renderDefaultCarousels(manifest.carousel);
+                    this.isHomeBuilt = true;
+                } catch (err) {
+                    console.error(err);
+                    document.getElementById('main-content').innerHTML =
+                        `<p style="text-align:center;color:#ff6b6b;">تعذر تحميل بيانات التطبيق.</p>`;
+                }
+            },
+
+            renderHero(hero) {
+                if (!hero) return;
+                const heroSection = document.getElementById('watch-tonight-hero');
+                heroSection.style.backgroundImage =
+                    `linear-gradient(to top, var(--watchCore-bg) 5%, rgba(0, 0, 0, 0) 45%), url('${hero.poster}')`;
+
+                document.getElementById('hero-info').dataset.heroId = hero.id;
+                document.getElementById('hero-title').textContent = hero.title;
+                document.getElementById('hero-genre').textContent =
+                    typeof i18n !== 'undefined' ? i18n.translateList(hero.genre).join(' ، ') : hero.genre.join(' ، ');
+                document.getElementById('hero-year').textContent = hero.year;
+                document.getElementById('hero-rating').textContent = hero.rating;
+                document.getElementById('hero-description').textContent = hero.description;
+
+                document.getElementById('hero-watch-button').onclick = () => {
+                    Router.navigate('title', { id: hero.id });
+                };
+            },
+
+            async renderDefaultCarousels(carousels) {
+                document.getElementById('watch-tonight-hero').style.display = 'flex';
+                const mainContent = document.getElementById('main-content');
+                mainContent.innerHTML = '';
+
+                for (const section of carousels) {
+                    const sectionEl = document.createElement('section');
+                    sectionEl.className = 'content-row';
+                    sectionEl.innerHTML = `
+                        <h2>${section.label}</h2>
+                        <div class="title-carousel" id="${section.id}"></div>
+                    `;
+                    mainContent.appendChild(sectionEl);
+
+                    const rowContainer = sectionEl.querySelector('.title-carousel');
+                    // تحميل بطاقات الصف بالتوازي مع الحفاظ على الترتيب
+                    const items = await Promise.all(
+                        section.titles.map(id => DataStore.loadItem(id).catch(() => null))
+                    );
+                    items.filter(Boolean).forEach(item => {
+                        rowContainer.appendChild(this.createCard(item));
+                    });
+                }
+            },
+
+            async renderCategory(category) {
+                if (category === 'home' || category === 'all') {
+                    Router.currentFilter = 'all';
+                    const manifest = await DataStore.loadManifest();
+                    await this.renderDefaultCarousels(manifest.carousel);
+                    return;
+                }
+
+                document.getElementById('watch-tonight-hero').style.display = 'none';
+                const mainContent = document.getElementById('main-content');
+                mainContent.innerHTML = `<h2 style="margin-bottom:15px;">جارٍ التحميل...</h2>`;
+
+                const allItems = await DataStore.loadAllItems();
+                let filtered = [];
+                let label = '';
+
+                if (category === 'series') {
+                    label = 'المسلسلات';
+                    filtered = allItems.filter(i => i.type && i.type.includes('TVSeries'));
+                } else if (category === 'movies') {
+                    label = 'الأفلام';
+                    filtered = allItems.filter(i => i.type && i.type.includes('Movie'));
+                } else if (category === 'theatrical') {
+                    label = 'المسرحيات';
+                    filtered = allItems.filter(i => i.type === 'Theatrical-Performance');
+                } else if (category === 'fav') {
+                    label = 'قائمة المفضلة';
+                    const favIds = typeof localStorageManager !== 'undefined' ? localStorageManager.getAllFav().map(String) : [];
+                    filtered = allItems.filter(i => favIds.includes(String(i.id)));
+                }
+
+                this.renderGrid(label, filtered);
+            },
+
+            async renderSearch(query) {
+                if (!query.trim()) {
+                    await this.renderCategory('all');
+                    return;
+                }
+                if (Router.currentView !== 'home') {
+                    Router.navigate('home');
+                }
+                document.getElementById('watch-tonight-hero').style.display = 'none';
+                const allItems = await DataStore.loadAllItems();
+                const q = query.trim().toLowerCase();
+                const results = allItems.filter(item =>
+                    (item.title && item.title.toLowerCase().includes(q)) ||
+                    (item.description && item.description.toLowerCase().includes(q))
+                );
+                this.renderGrid(`نتائج البحث عن: "${query}"`, results);
+            },
+
+            renderGrid(heading, items) {
+                const mainContent = document.getElementById('main-content');
+                if (items.length === 0) {
+                    mainContent.innerHTML = `
+                        <h2>${heading}</h2>
+                        <p style="color:var(--watchCore-text-muted); margin-top:20px;">لا توجد عناصر لعرضها حالياً.</p>
+                    `;
+                    return;
+                }
+                mainContent.innerHTML = `<h2>${heading}</h2><div class="grid-results"></div>`;
+                const grid = mainContent.querySelector('.grid-results');
+                items.forEach(item => grid.appendChild(this.createCard(item)));
+            },
+
+            createCard(item) {
+                const card = document.createElement('div');
+                card.className = 'title-carousel-card';
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
+
+                const img = document.createElement('img');
+                img.src = item.poster;
+                img.alt = item.title;
+                img.loading = 'lazy';
+                img.onerror = function () {
+                    this.style.display = 'none';
+                    const fallback = document.createElement('div');
+                    fallback.style.cssText =
+                        'display:flex;align-items:center;justify-content:center;aspect-ratio:2/3;padding:10px;text-align:center;font-size:0.85rem;color:var(--watchCore-text-muted);';
+                    fallback.textContent = item.title;
+                    card.appendChild(fallback);
+                };
+
+                card.appendChild(img);
+                card.addEventListener('click', () => Router.navigate('title', { id: item.id }));
+                return card;
+            }
+        };
+
+        /**
+         * 4. متحكم صفحة التفاصيل (Title Details Controller)
+         */
+        const TitleController = {
+            currentTitle: null,
+
+            async open(id) {
+                const detailsContainer = document.getElementById('title-details-container');
+                const errorBox = document.getElementById('error-message');
+                const seasonsBox = document.getElementById('seasons-container');
+                const episodesBox = document.getElementById('episodes');
+
+                // إعادة تهيئة الواجهة قبل العرض
+                errorBox.style.display = 'none';
+                detailsContainer.style.display = 'flex';
+                seasonsBox.style.display = 'none';
+                episodesBox.style.display = 'none';
+                episodesBox.innerHTML = '';
+
+                if (!id) {
+                    detailsContainer.style.display = 'none';
+                    errorBox.textContent = 'لم يتم تحديد معرف العمل.';
+                    errorBox.style.display = 'block';
+                    return;
+                }
+
+                try {
+                    const data = await DataStore.loadItem(id);
+                    this.currentTitle = data;
+                    this.render(data);
+                } catch (error) {
+                    detailsContainer.style.display = 'none';
+                    errorBox.textContent = `عفواً، لم يتم العثور على عمل بالمعرف ID: ${id}`;
+                    errorBox.style.display = 'block';
+                }
+            },
+
+            render(title) {
+                document.getElementById('title-poster').src = title.poster;
+                document.getElementById('title-poster').alt = `بوستر ${title.title}`;
+                document.getElementById('title-title').textContent = title.title;
+                document.getElementById('title-rating').textContent = title.rating;
+                document.getElementById('title-year').textContent = title.year;
+                document.getElementById('title-description').textContent = title.description;
+
+                // التصنيفات
+                const genresEl = document.getElementById('genres-info');
+                genresEl.innerHTML = '';
+                (title.genre || []).forEach(g => {
+                    const span = document.createElement('span');
+                    span.textContent = typeof i18n !== 'undefined' ? i18n.translate(g) : g;
+                    genresEl.appendChild(span);
+                });
+
+                this.updateFavButton();
+
+                // التعامل مع المسلسلات مقابل الأفلام والمسرحيات
+                const isSeries = title.type === 'Arabic-TVSeries' || title.type === 'Foreign-TVSeries';
+                const seasonsBox = document.getElementById('seasons-container');
+                const episodesBox = document.getElementById('episodes');
+
+                if (isSeries) {
+                    seasonsBox.style.display = 'block';
+                    episodesBox.style.display = 'flex';
+
+                    const resume = typeof localStorageManager !== 'undefined'
+                        ? localStorageManager.getResume(title.id)
+                        : { season: 1, episode: 1 };
+
+                    const seasonsSelect = document.getElementById('seasons');
+                    seasonsSelect.innerHTML = '';
+                    const count = Number(title.seasonsCount) || 1;
+
+                    for (let i = 1; i <= count; i++) {
+                        const opt = document.createElement('option');
+                        opt.value = i;
+                        opt.dataset.episodes = title.seasonEpisodes ? title.seasonEpisodes[i] : 1;
+                        opt.textContent = `الموسم ${i}`;
+                        if (i === Number(resume.season)) opt.selected = true;
+                        seasonsSelect.appendChild(opt);
+                    }
+
+                    const selectedSeason = Number(seasonsSelect.value) || 1;
+                    const epCount = Number(title.seasonEpisodes?.[selectedSeason]) || 1;
+                    this.drawEpisodes(epCount, selectedSeason);
+                } else {
+                    seasonsBox.style.display = 'none';
+                    episodesBox.style.display = 'none';
+                }
+            },
+
+            onSeasonChange() {
+                const select = document.getElementById('seasons');
+                const selectedOpt = select.options[select.selectedIndex];
+                const epCount = Number(selectedOpt.dataset.episodes) || 1;
+                const seasonNum = Number(selectedOpt.value) || 1;
+                this.drawEpisodes(epCount, seasonNum);
+            },
+
+            drawEpisodes(count, seasonNum) {
+                const container = document.getElementById('episodes');
+                container.innerHTML = '';
+
+                const resume = typeof localStorageManager !== 'undefined'
+                    ? localStorageManager.getResume(this.currentTitle.id)
+                    : { season: 1, episode: 1 };
+
+                for (let i = 1; i <= count; i++) {
+                    const epDiv = document.createElement('div');
+                    epDiv.className = 'episode';
+                    epDiv.dataset.ep = i;
+
+                    const isTarget = i === Number(resume.episode) && seasonNum === Number(resume.season);
+                    if (isTarget || (i === 1 && seasonNum !== Number(resume.season))) {
+                        epDiv.classList.add('selected');
+                    }
+
+                    epDiv.innerHTML = `
+                        <img src="${this.currentTitle.poster}" alt="الحلقة ${i}" loading="lazy">
+                        <div class="epiLabel">الحلقة</div>
+                        <div class="episodeNumber">${i}</div>
+                    `;
+
+                    epDiv.onclick = () => {
+                        container.querySelectorAll('.episode').forEach(el => el.classList.remove('selected'));
+                        epDiv.classList.add('selected');
+                    };
+
+                    container.appendChild(epDiv);
+                }
+
+                if (seasonNum === Number(resume.season)) {
+                    container.scrollTo({
+                        left: 155 * (Number(resume.episode) - 1),
+                        behavior: 'smooth'
+                    });
+                } else {
+                    container.scrollLeft = 0;
+                }
+            },
+
+            getSelectedSeasonAndEpisode() {
+                const isSeries = this.currentTitle.type === 'Arabic-TVSeries' || this.currentTitle.type === 'Foreign-TVSeries';
+                if (!isSeries) return { season: 1, episode: 1 };
+
+                const season = Number(document.getElementById('seasons').value) || 1;
+                const selectedEpEl = document.querySelector('#episodes .episode.selected');
+                const episode = selectedEpEl ? Number(selectedEpEl.dataset.ep) : 1;
+
+                if (typeof localStorageManager !== 'undefined') {
+                    localStorageManager.setResume(this.currentTitle.id, season, episode);
+                }
+                return { season, episode };
+            },
+
+            play() {
+                if (!this.currentTitle) return;
+                const { season, episode } = this.getSelectedSeasonAndEpisode();
+                const streamUrl = DataStore.paths.streamUrl(this.currentTitle.id, season, episode);
+
+                if (window.Android && typeof Android.openPlayer === 'function') {
+                    Android.openPlayer(streamUrl, DataStore.paths.cookiesUrl);
+                } else {
+                    console.log('Play:', streamUrl);
+                }
+            },
+
+            download() {
+                if (!this.currentTitle) return;
+                const { season, episode } = this.getSelectedSeasonAndEpisode();
+                const cleanName = this.currentTitle.title.replace(/[\\/:*?"<>|]/g, '').trim();
+                const sStr = String(season).padStart(2, '0');
+                const eStr = String(episode).padStart(2, '0');
+                const fileName = `${cleanName} - S${sStr}E${eStr}.mp4`;
+                const streamUrl = DataStore.paths.streamUrl(this.currentTitle.id, season, episode);
+
+                if (window.Android && typeof Android.downloadVideo === 'function') {
+                    Android.downloadVideo(fileName, streamUrl, DataStore.paths.cookiesUrl);
+                } else {
+                    console.log('Download:', fileName, streamUrl);
+                }
+            },
+
+            toggleFav() {
+                if (!this.currentTitle || typeof localStorageManager === 'undefined') return;
+                const id = String(this.currentTitle.id);
+                if (localStorageManager.isFav(id)) {
+                    localStorageManager.delFav(id);
+                } else {
+                    localStorageManager.setFav(id);
+                }
+                this.updateFavButton();
+            },
+
+            updateFavButton() {
+                if (!this.currentTitle || typeof localStorageManager === 'undefined') return;
+                const btn = document.getElementById('fav-button');
+                const isFav = localStorageManager.isFav(String(this.currentTitle.id));
+                btn.classList.toggle('is-fav', isFav);
+                btn.querySelector('span').textContent = isFav ? 'في المفضلة' : 'أضف للمفضلة';
+            }
+        };
+
+        /**
+         * 5. أدوات الواجهة (Sidebar & Search UI)
+         */
+        const UI = {
+            openSidebar() {
+                document.getElementById('sidebar').classList.add('open');
+                document.getElementById('overlay').classList.add('show');
+                document.body.style.overflow = 'hidden';
+            },
+            closeSidebar() {
+                document.getElementById('sidebar').classList.remove('open');
+                document.getElementById('overlay').classList.remove('show');
+                document.body.style.overflow = '';
+            },
+            init() {
+                document.getElementById('sidebar-toggle').onclick = () => this.openSidebar();
+                document.getElementById('sidebar-close-btn').onclick = () => this.closeSidebar();
+
+                const header = document.getElementById('main-header');
+                const searchInput = document.getElementById('search-input');
+
+                document.getElementById('search-trigger-btn').onclick = () => {
+                    header.classList.add('search-active');
+                    searchInput.focus();
+                };
+
+                document.getElementById('search-close-btn').onclick = () => {
+                    header.classList.remove('search-active');
+                    searchInput.value = '';
+                    HomeController.renderCategory('all');
+                };
+
+                // بحث فوري أثناء الكتابة أو عند الضغط على Enter
+                let searchTimer;
+                searchInput.addEventListener('input', () => {
+                    clearTimeout(searchTimer);
+                    searchTimer = setTimeout(() => {
+                        HomeController.renderSearch(searchInput.value);
+                    }, 250);
+                });
+
+                searchInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        document.getElementById('search-close-btn').click();
+                    }
+                });
+            }
+        };
+
+        // نقطة انطلاق التطبيق
+        document.addEventListener('DOMContentLoaded', async () => {
+            UI.init();
+            await HomeController.init();
+            Router.init();
+        });
+    </script>
+</body>
+</html>
