@@ -202,7 +202,7 @@
         .search-input-wrapper {
             position: relative;
             flex: 1 1 auto;
-            min-width: 0; /* يمنع تمدد حقل الإدخال وتآكل زر الإغلاق في الشاشات الضيقة */
+            min-width: 0;
             display: flex;
             align-items: center;
         }
@@ -324,6 +324,7 @@
             padding-bottom: 12px; gap: 12px; scroll-snap-type: x mandatory;
         }
         .title-carousel-card {
+            position: relative;
             flex: 0 0 auto;
             width: clamp(120px, 34vw, 175px);
             background-color: var(--watchCore-card);
@@ -341,6 +342,21 @@
         }
         .title-carousel-card img {
             width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block; background-color: #1c1c1c;
+        }
+        /* شارة توضح عدد الأجزاء على بطاقة الفيلم في الصفحة الرئيسية */
+        .parts-badge {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background-color: rgba(111, 175, 69, 0.92);
+            color: #fff;
+            font-size: 0.72rem;
+            padding: 2px 7px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
         }
 
         /* شبكة نتائج البحث أو التصنيفات */
@@ -398,6 +414,14 @@
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
         }
         .title-info { flex: 1; min-width: 0; }
+        .franchise-subtitle {
+            font-size: 0.88rem;
+            color: var(--watchCore-primary);
+            margin-bottom: 4px;
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
         .title-title {
             font-size: clamp(1.35rem, 4vw, 2.1rem);
             color: #fff;
@@ -447,6 +471,143 @@
             font-size: 1.05rem; background-color: var(--watchCore-card);
             border: 1px solid var(--watchCore-border); border-radius: 8px;
             max-width: 500px; margin: 20px auto;
+        }
+
+        /* =========================================
+           قسم أجزاء الفيلم المرتبطة (Movie Parts Section)
+           ========================================= */
+        #movie-parts-wrapper {
+            display: none;
+            max-width: 900px;
+            margin: 16px auto 0;
+            padding: 16px;
+            background-color: var(--watchCore-card);
+            border: 1px solid var(--watchCore-border);
+            border-radius: 10px;
+        }
+        .movie-parts-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--watchCore-border);
+        }
+        .movie-parts-header h3 {
+            font-size: 1.1rem;
+            color: var(--watchCore-text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .movie-parts-header h3 i {
+            color: var(--watchCore-primary);
+        }
+        .movie-parts-count {
+            font-size: 0.82rem;
+            color: var(--watchCore-text-muted);
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 3px 10px;
+            border-radius: 12px;
+        }
+        #movie-parts-list {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            overflow-y: hidden;
+            gap: 12px;
+            padding-bottom: 8px;
+        }
+        .movie-part-card {
+            position: relative;
+            width: 145px;
+            flex: 0 0 auto;
+            background-color: #1c1c1c;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid var(--watchCore-border);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .movie-part-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(111, 175, 69, 0.65);
+        }
+        .movie-part-card.selected {
+            border-color: var(--watchCore-primary);
+            box-shadow: 0 0 12px rgba(111, 175, 69, 0.35);
+        }
+        .movie-part-poster-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 2 / 3;
+            background-color: #111;
+        }
+        .movie-part-poster-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .part-order-badge {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background-color: rgba(8, 8, 8, 0.88);
+            color: #fff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .movie-part-card.selected .part-order-badge {
+            background-color: var(--watchCore-primary);
+            border-color: var(--watchCore-primary);
+        }
+        .part-year-badge {
+            position: absolute;
+            bottom: 6px;
+            left: 6px;
+            background-color: rgba(0, 0, 0, 0.82);
+            color: var(--watchCore-text-muted);
+            font-size: 0.74rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .movie-part-info {
+            padding: 8px;
+            text-align: right;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 4px;
+        }
+        .movie-part-title {
+            font-size: 0.82rem;
+            color: var(--watchCore-text);
+            line-height: 1.35;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .movie-part-rating {
+            font-size: 0.75rem;
+            color: var(--watchCore-text-muted);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .movie-part-rating i {
+            color: #f1c40f;
+            font-size: 0.72rem;
         }
 
         /* المواسم والحلقات */
@@ -569,7 +730,6 @@
                 padding: 5px;
             }
 
-            /* ضبط شريط البحث ليلائم 300px بدون تآكل زر الإغلاق */
             #search-bar-container {
                 gap: 6px;
             }
@@ -631,6 +791,10 @@
 
             .action-buttons button {
                 width: 100%;
+            }
+
+            .movie-part-card {
+                width: 122px;
             }
 
             .episode {
@@ -738,6 +902,10 @@
                 <img id="title-poster" src="" alt="بوستر العمل" class="title-poster">
             </div>
             <div class="title-info">
+                <div id="franchise-subtitle" class="franchise-subtitle">
+                    <i class="fas fa-layer-group"></i>
+                    <span id="franchise-main-name"></span>
+                </div>
                 <h1 id="title-title" class="title-title"></h1>
                 <div class="title-meta">
                     <span><i class="fas fa-star"></i> <span id="title-rating"></span></span>
@@ -763,6 +931,18 @@
         </div>
 
         <div id="error-message"></div>
+
+        <!-- قسم أجزاء الفيلم المرتبطة (يظهر فقط للأفلام متعددة الأجزاء) -->
+        <div id="movie-parts-wrapper">
+            <div class="movie-parts-header">
+                <h3>
+                    <i class="fas fa-film"></i>
+                    <span id="movie-parts-heading">أجزاء السلسلة</span>
+                </h3>
+                <span id="movie-parts-count" class="movie-parts-count"></span>
+            </div>
+            <div id="movie-parts-list"></div>
+        </div>
 
         <div id="seasons-container">
             <select id="seasons" onchange="TitleController.onSeasonChange()"></select>
@@ -806,7 +986,6 @@
     <script>
         /**
          * 1. طبقة البيانات والذاكرة المؤقتة (Data Store & Cache)
-         * تحافظ على جميع المسارات الأصلية كما هي دون أي تعديل
          */
         const DataStore = {
             manifest: null,
@@ -853,23 +1032,18 @@
 
         /**
          * 2. محرك التوجيه المتكامل لتطبيق الصفحة الواحدة (Full-State SPA Router)
-         * يدعم التفرعات المتعددة (الرئيسية -> تصنيف -> بحث -> تفاصيل -> رجوع متكرر)
-         * ويحفظ موضع التمرير لكل حالة في سجل المتصفح (History Stack)
          */
         const Router = {
             currentState: { view: 'home', scrollY: 0 },
             navigationDepth: 0,
-            lastRenderedHomeSignature: '',
 
             init() {
-                // الاستماع لزر الرجوع في المتصفح أو تطبيق أندرويد
                 window.addEventListener('popstate', (event) => {
                     this.navigationDepth = Math.max(0, this.navigationDepth - 1);
                     const state = event.state || { view: 'home', scrollY: 0 };
                     this.applyState(state, true);
                 });
 
-                // تحليل الحالة الأولية من الرابط (URL Search / Hash)
                 const initialState = this.parseUrlToState();
                 history.replaceState(initialState, '', this.buildUrlFromState(initialState));
                 this.applyState(initialState, false);
@@ -878,11 +1052,19 @@
             parseUrlToState() {
                 const params = new URLSearchParams(window.location.search);
                 const id = params.get('id');
+                const part = params.get('part');
                 const category = params.get('category');
                 const q = params.get('q');
                 const hash = window.location.hash.replace('#', '');
 
-                if (id) return { view: 'title', id: String(id), scrollY: 0 };
+                if (id) {
+                    return {
+                        view: 'title',
+                        id: String(id),
+                        part: part ? Number(part) : null,
+                        scrollY: 0
+                    };
+                }
                 if (q) return { view: 'search', query: q, scrollY: 0 };
                 if (category) return { view: 'category', category, scrollY: 0 };
                 if (hash === 'about') return { view: 'about', scrollY: 0 };
@@ -891,7 +1073,8 @@
 
             buildUrlFromState(state) {
                 if (state.view === 'title' && state.id) {
-                    return `?id=${encodeURIComponent(state.id)}`;
+                    const partQuery = state.part && state.part > 1 ? `&part=${encodeURIComponent(state.part)}` : '';
+                    return `?id=${encodeURIComponent(state.id)}${partQuery}`;
                 }
                 if (state.view === 'category' && state.category) {
                     return `?category=${encodeURIComponent(state.category)}`;
@@ -913,15 +1096,14 @@
             },
 
             navigate(view, params = {}, options = { replace: false }) {
-                // حفظ موضع التمرير في الحالة الحالية قبل الانتقال لحالة جديدة
                 this.saveCurrentScroll();
 
                 const nextState = { view, ...params, scrollY: 0 };
 
-                // تجنب تكرار نفس الحالة في السجل
                 if (
                     this.currentState.view === nextState.view &&
                     this.currentState.id === nextState.id &&
+                    this.currentState.part === nextState.part &&
                     this.currentState.category === nextState.category &&
                     this.currentState.query === nextState.query
                 ) {
@@ -951,10 +1133,8 @@
                 this.currentState = state;
                 const targetView = state.view || 'home';
 
-                // إغلاق القائمة الجانبية إن كانت مفتوحة
                 UI.closeSidebar();
 
-                // تبديل العرض النشط
                 document.querySelectorAll('.spa-view').forEach(el => el.classList.remove('active'));
 
                 if (targetView === 'home') {
@@ -974,14 +1154,13 @@
                     await HomeController.ensureSearchView(state.query || '');
                 } else if (targetView === 'title') {
                     document.getElementById('view-title').classList.add('active');
-                    await TitleController.open(state.id);
+                    await TitleController.open(state.id, state.part);
                 } else if (targetView === 'about') {
                     UI.syncSearchBar('');
                     document.getElementById('view-about').classList.add('active');
                     this.updateActiveNav('about');
                 }
 
-                // استعادة موضع التمرير بدقة بعد اكتمال الرسم
                 const targetScroll = Number(state.scrollY) || 0;
                 requestAnimationFrame(() => {
                     window.scrollTo({ top: targetScroll, behavior: 'instant' });
@@ -1065,7 +1244,6 @@
             },
 
             async ensureCategoryView(category) {
-                // في حالة المفضلة نعيد الرسم دائماً لاحتمال تغير المفضلة داخل صفحة التفاصيل
                 const sig = `category:${category}`;
                 if (this.currentSignature === sig && category !== 'fav') return;
                 this.currentSignature = sig;
@@ -1104,10 +1282,17 @@
                 document.getElementById('watch-tonight-hero').style.display = 'none';
                 const allItems = await DataStore.loadAllItems();
                 const q = query.trim().toLowerCase();
-                const results = allItems.filter(item =>
-                    (item.title && item.title.toLowerCase().includes(q)) ||
-                    (item.description && item.description.toLowerCase().includes(q))
-                );
+
+                // البحث في العنوان الرئيسي والوصف وأيضاً في أسماء الأجزاء المرتبطة
+                const results = allItems.filter(item => {
+                    const inMain = (item.title && item.title.toLowerCase().includes(q)) ||
+                                   (item.description && item.description.toLowerCase().includes(q));
+                    const inParts = Array.isArray(item.parts) && item.parts.some(p =>
+                        (p.title && p.title.toLowerCase().includes(q)) ||
+                        (p.description && p.description.toLowerCase().includes(q))
+                    );
+                    return inMain || inParts;
+                });
                 this.renderGrid(`نتائج البحث عن: "${query}"`, results);
             },
 
@@ -1145,6 +1330,16 @@
                 };
 
                 card.appendChild(img);
+
+                // إظهار شارة عدد الأجزاء إذا كان الفيلم متعدد الأجزاء
+                if (item.isMultiPart === true && Array.isArray(item.parts) && item.parts.length > 0) {
+                    const totalPartsCount = item.parts.length + 1;
+                    const badge = document.createElement('div');
+                    badge.className = 'parts-badge';
+                    badge.innerHTML = `<i class="fas fa-layer-group"></i> ${totalPartsCount} أجزاء`;
+                    card.appendChild(badge);
+                }
+
                 card.addEventListener('click', () => Router.navigate('title', { id: item.id }));
                 return card;
             }
@@ -1152,18 +1347,23 @@
 
         /**
          * 4. متحكم صفحة التفاصيل (Title Details Controller)
+         * يدعم عرض تفاصيل الفيلم الرئيسي + الأجزاء المرتبطة به مرتبة تصاعدياً حسب سنة الإنتاج
          */
         const TitleController = {
             currentTitle: null,
+            orderedParts: [],     // قائمة بجميع الأجزاء (الرئيسي + الإضافية) مرتبة زمنياً
+            selectedPartIndex: 0, // فهرس الجزء المختار حالياً في orderedParts
 
-            async open(id) {
+            async open(id, requestedPartNumber = null) {
                 const detailsContainer = document.getElementById('title-details-container');
                 const errorBox = document.getElementById('error-message');
+                const partsWrapper = document.getElementById('movie-parts-wrapper');
                 const seasonsBox = document.getElementById('seasons-container');
                 const episodesBox = document.getElementById('episodes');
 
                 errorBox.style.display = 'none';
                 detailsContainer.style.display = 'flex';
+                partsWrapper.style.display = 'none';
                 seasonsBox.style.display = 'none';
                 episodesBox.style.display = 'none';
                 episodesBox.innerHTML = '';
@@ -1178,7 +1378,7 @@
                 try {
                     const data = await DataStore.loadItem(id);
                     this.currentTitle = data;
-                    this.render(data);
+                    this.render(data, requestedPartNumber);
                 } catch (error) {
                     detailsContainer.style.display = 'none';
                     errorBox.textContent = `عفواً، لم يتم العثور على عمل بالمعرف ID: ${id}`;
@@ -1186,14 +1386,57 @@
                 }
             },
 
-            render(title) {
-                document.getElementById('title-poster').src = title.poster;
-                document.getElementById('title-poster').alt = `بوستر ${title.title}`;
-                document.getElementById('title-title').textContent = title.title;
-                document.getElementById('title-rating').textContent = title.rating;
-                document.getElementById('title-year').textContent = title.year;
-                document.getElementById('title-description').textContent = title.description;
+            /**
+             * بناء قائمة الأجزاء وترتيبها تصاعدياً حسب سنة الإنتاج (من الأقدم للأحدث)
+             * وتسمية كل جزء تلقائياً: الجزء 1، الجزء 2، الجزء 3...
+             */
+            buildSortedMovieParts(title) {
+                const rawEntries = [
+                    {
+                        isMainEntry: true,
+                        originalPartNumber: 1,
+                        title: title.title,
+                        poster: title.poster,
+                        rating: title.rating,
+                        year: title.year,
+                        description: title.description
+                    }
+                ];
 
+                if (Array.isArray(title.parts)) {
+                    title.parts.forEach((part, idx) => {
+                        rawEntries.push({
+                            isMainEntry: false,
+                            originalPartNumber: Number(part.part) || (idx + 2),
+                            title: part.title || `${title.title} - الجزء ${idx + 2}`,
+                            poster: part.poster || title.poster,
+                            rating: part.rating || title.rating,
+                            year: part.year || title.year,
+                            description: (part.description && part.description.trim())
+                                ? part.description
+                                : title.description
+                        });
+                    });
+                }
+
+                // الترتيب التصاعدي حسب سنة الإنتاج (وفي حال تساوي السنة يتم الحفاظ على الترتيب الأصلي)
+                rawEntries.sort((a, b) => {
+                    const yearA = parseInt(a.year, 10) || 0;
+                    const yearB = parseInt(b.year, 10) || 0;
+                    if (yearA !== yearB) return yearA - yearB;
+                    return a.originalPartNumber - b.originalPartNumber;
+                });
+
+                // إسناد الترتيب التسلسلي بعد الفرز (الجزء 1، الجزء 2، الجزء 3...)
+                return rawEntries.map((entry, sortedIndex) => ({
+                    ...entry,
+                    partOrder: sortedIndex + 1,
+                    partLabel: `الجزء ${sortedIndex + 1}`
+                }));
+            },
+
+            render(title, requestedPartNumber = null) {
+                // التصنيفات والمفضلة مشتركة للعمل الرئيسي
                 const genresEl = document.getElementById('genres-info');
                 genresEl.innerHTML = '';
                 (title.genre || []).forEach(g => {
@@ -1204,9 +1447,53 @@
 
                 this.updateFavButton();
 
+                const isMovie = title.type && title.type.includes('Movie');
+                const hasParts = isMovie && title.isMultiPart === true && Array.isArray(title.parts) && title.parts.length > 0;
                 const isSeries = title.type === 'Arabic-TVSeries' || title.type === 'Foreign-TVSeries';
+
+                const partsWrapper = document.getElementById('movie-parts-wrapper');
                 const seasonsBox = document.getElementById('seasons-container');
                 const episodesBox = document.getElementById('episodes');
+                const franchiseSubtitle = document.getElementById('franchise-subtitle');
+
+                if (hasParts) {
+                    // بناء وترتيب الأجزاء حسب سنة الإنتاج
+                    this.orderedParts = this.buildSortedMovieParts(title);
+
+                    // تحديد الجزء المطلوب من الرابط أو استكمال المشاهدة المحفوظ أو الجزء الأول
+                    let initialIndex = 0;
+                    if (requestedPartNumber && requestedPartNumber >= 1 && requestedPartNumber <= this.orderedParts.length) {
+                        initialIndex = requestedPartNumber - 1;
+                    } else if (typeof localStorageManager !== 'undefined' && localStorageManager.isResume(title.id)) {
+                        const resume = localStorageManager.getResume(title.id);
+                        const savedPart = Number(resume.episode) || 1;
+                        if (savedPart >= 1 && savedPart <= this.orderedParts.length) {
+                            initialIndex = savedPart - 1;
+                        }
+                    }
+
+                    this.selectedPartIndex = initialIndex;
+                    partsWrapper.style.display = 'block';
+                    document.getElementById('movie-parts-heading').textContent = `أجزاء سلسلة: ${title.title}`;
+                    document.getElementById('movie-parts-count').textContent = `${this.orderedParts.length} أجزاء مرتبة حسب سنة الإنتاج`;
+
+                    this.renderMoviePartsCards();
+                    this.applySelectedMoviePart(this.selectedPartIndex, false);
+                } else {
+                    // فيلم منفرد أو مسلسل أو مسرحية
+                    this.orderedParts = [];
+                    this.selectedPartIndex = 0;
+                    partsWrapper.style.display = 'none';
+                    franchiseSubtitle.style.display = 'none';
+
+                    this.updateDetailsDOM({
+                        poster: title.poster,
+                        title: title.title,
+                        rating: title.rating,
+                        year: title.year,
+                        description: title.description
+                    });
+                }
 
                 if (isSeries) {
                     seasonsBox.style.display = 'block';
@@ -1236,6 +1523,103 @@
                     seasonsBox.style.display = 'none';
                     episodesBox.style.display = 'none';
                 }
+            },
+
+            /**
+             * رسم بطاقات الأجزاء المرتبة أسفل المسمى الرئيسي
+             */
+            renderMoviePartsCards() {
+                const listEl = document.getElementById('movie-parts-list');
+                listEl.innerHTML = '';
+
+                this.orderedParts.forEach((partObj, idx) => {
+                    const card = document.createElement('div');
+                    card.className = 'movie-part-card' + (idx === this.selectedPartIndex ? ' selected' : '');
+                    card.dataset.partIndex = idx;
+
+                    card.innerHTML = `
+                        <div class="movie-part-poster-wrap">
+                            <img src="${partObj.poster}" alt="${partObj.partLabel} - ${partObj.title}" loading="lazy">
+                            <div class="part-order-badge">${partObj.partLabel}</div>
+                            <div class="part-year-badge">${partObj.year || ''}</div>
+                        </div>
+                        <div class="movie-part-info">
+                            <div class="movie-part-title" title="${partObj.title}">${partObj.title}</div>
+                            <div class="movie-part-rating">
+                                <i class="fas fa-star"></i>
+                                <span>${partObj.rating || '-'}</span>
+                            </div>
+                        </div>
+                    `;
+
+                    card.onclick = () => {
+                        this.applySelectedMoviePart(idx, true);
+                    };
+
+                    listEl.appendChild(card);
+                });
+            },
+
+            /**
+             * تحديث بطاقة التفاصيل الرئيسية عند اختيار جزء معين من أجزاء الفيلم
+             */
+            applySelectedMoviePart(index, updateHistory = true) {
+                if (!this.orderedParts[index]) return;
+                this.selectedPartIndex = index;
+                const part = this.orderedParts[index];
+
+                // إظهار شارة توضح اسم السلسلة الرئيسية ورقم الجزء المختار
+                const franchiseSubtitle = document.getElementById('franchise-subtitle');
+                const franchiseMainName = document.getElementById('franchise-main-name');
+                franchiseSubtitle.style.display = 'flex';
+                franchiseMainName.textContent = `${this.currentTitle.title} • ${part.partLabel}`;
+
+                // تحديث البوستر والعنوان والتقييم والسنة والوصف بالبيانات الخاصة بالجزء المختار
+                this.updateDetailsDOM({
+                    poster: part.poster,
+                    title: part.title,
+                    rating: part.rating,
+                    year: part.year,
+                    description: part.description
+                });
+
+                // تحديث التحديد البصري على بطاقات الأجزاء
+                const listEl = document.getElementById('movie-parts-list');
+                listEl.querySelectorAll('.movie-part-card').forEach((card, idx) => {
+                    card.classList.toggle('selected', idx === index);
+                });
+
+                const activeCard = listEl.querySelector(`.movie-part-card[data-part-index="${index}"]`);
+                if (activeCard) {
+                    requestAnimationFrame(() => {
+                        activeCard.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'nearest',
+                            inline: 'center'
+                        });
+                    });
+                }
+
+                // تحديث الرابط ليعكس رقم الجزء المختار دون فقدان موضع التمرير
+                if (updateHistory && Router.currentState.view === 'title') {
+                    const updatedState = {
+                        ...Router.currentState,
+                        part: part.partOrder,
+                        scrollY: window.scrollY
+                    };
+                    Router.currentState = updatedState;
+                    history.replaceState(updatedState, '', Router.buildUrlFromState(updatedState));
+                }
+            },
+
+            updateDetailsDOM({ poster, title, rating, year, description }) {
+                const posterEl = document.getElementById('title-poster');
+                posterEl.src = poster;
+                posterEl.alt = `بوستر ${title}`;
+                document.getElementById('title-title').textContent = title;
+                document.getElementById('title-rating').textContent = rating;
+                document.getElementById('title-year').textContent = year;
+                document.getElementById('title-description').textContent = description;
             },
 
             onSeasonChange() {
@@ -1280,18 +1664,15 @@
 
                 if (seasonNum === Number(resume.season)) {
                     const targetEpisode = container.querySelector(`.episode[data-ep="${resume.episode}"]`);
-                    
                     if (targetEpisode) {
-                           requestAnimationFrame(() => {
-                                  targetEpisode.scrollIntoView({
-                                      behavior: 'smooth',
-                                      block: 'nearest',
-                                      inline: 'center'
-                                  });
-                           });
-                   }
-  
-
+                        requestAnimationFrame(() => {
+                            targetEpisode.scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'nearest',
+                                inline: 'center'
+                            });
+                        });
+                    }
                 } else {
                     container.scrollLeft = 0;
                 }
@@ -1299,6 +1680,19 @@
 
             getSelectedSeasonAndEpisode() {
                 const isSeries = this.currentTitle.type === 'Arabic-TVSeries' || this.currentTitle.type === 'Foreign-TVSeries';
+                const isMultiPartMovie = this.currentTitle.type &&
+                    this.currentTitle.type.includes('Movie') &&
+                    this.orderedParts.length > 1;
+
+                if (isMultiPartMovie) {
+                    const selectedPart = this.orderedParts[this.selectedPartIndex];
+                    const partNum = selectedPart ? selectedPart.partOrder : 1;
+                    if (typeof localStorageManager !== 'undefined') {
+                        localStorageManager.setResume(this.currentTitle.id, 1, partNum);
+                    }
+                    return { season: 1, episode: partNum };
+                }
+
                 if (!isSeries) return { season: 1, episode: 1 };
 
                 const season = Number(document.getElementById('seasons').value) || 1;
@@ -1326,10 +1720,23 @@
             download() {
                 if (!this.currentTitle) return;
                 const { season, episode } = this.getSelectedSeasonAndEpisode();
-                const cleanName = this.currentTitle.title.replace(/[\\/:*?"<>|]/g, '').trim();
-                const sStr = String(season).padStart(2, '0');
-                const eStr = String(episode).padStart(2, '0');
-                const fileName = `${cleanName} - S${sStr}E${eStr}.mp4`;
+                const isMultiPartMovie = this.currentTitle.type &&
+                    this.currentTitle.type.includes('Movie') &&
+                    this.orderedParts.length > 1;
+
+                let fileName = '';
+                if (isMultiPartMovie) {
+                    const selectedPart = this.orderedParts[this.selectedPartIndex];
+                    const cleanPartTitle = (selectedPart ? selectedPart.title : this.currentTitle.title)
+                        .replace(/[\\/:*?"<>|]/g, '').trim();
+                    fileName = `${cleanPartTitle} - Part${String(episode).padStart(2, '0')}.mp4`;
+                } else {
+                    const cleanName = this.currentTitle.title.replace(/[\\/:*?"<>|]/g, '').trim();
+                    const sStr = String(season).padStart(2, '0');
+                    const eStr = String(episode).padStart(2, '0');
+                    fileName = `${cleanName} - S${sStr}E${eStr}.mp4`;
+                }
+
                 const streamUrl = DataStore.paths.streamUrl(this.currentTitle.id, season, episode);
 
                 if (window.Android && typeof Android.downloadVideo === 'function') {
