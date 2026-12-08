@@ -1280,11 +1280,11 @@
 
                 if (seasonNum === Number(resume.season)) {
                     container.scrollTo({
-                        left: 145 * (Number(resume.episode) - 1),
+                        right: 145 * (Number(resume.episode) - 1),
                         behavior: 'smooth'
                     });
                 } else {
-                    container.scrollLeft = 0;
+                    container.scrollRight = 0;
                 }
             },
 
