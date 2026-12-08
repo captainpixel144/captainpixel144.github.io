@@ -1279,7 +1279,8 @@
                 }
 
                 if (seasonNum === Number(resume.season)) {
-                    container.scrollTo({
+                    container.scrollRight = 0;
+                    container.scrollBy({
                         right: 145 * (Number(resume.episode) - 1),
                         behavior: 'smooth'
                     });
