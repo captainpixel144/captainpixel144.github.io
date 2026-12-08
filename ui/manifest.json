@@ -2,17 +2,17 @@
     "name":"watchCore",
     "local-app-agent-version":"1",
     "watch-tonight-hero":{
-        "id":"20",
-        "poster":"/data/customMedia/main-hero-poster.jpg",
-        "title":"بريستيج",
+        "id":"8",
+        "poster":"/data/customMedia/The Ice Age Adventures of Buck Wild.webp",
+        "title":"The Ice Age Adventures of Buck Wild",
         "genre":[
-            "Crime",
+            "Adventure",
             "Comedy",
-            "Mystery"
+            "Animation"
         ],
-        "year":"2025",
-        "rating":"3.3",
-        "description":"عاصفة قوية تضرب شوارع القاهرة، مما يجبر 14 شخصًا من خلفيات اجتماعية مختلفة على اللجوء إلى مقهى في وسط البلد، وبينما يحاول الجميع الاحتماء من العاصفة، ينقطع التيار الكهربائي فجأة، ليكتشفوا أن أحدهم قد قُتل، ومع تصاعد التوترات، يدركون أن القاتل بينهم."
+        "year":"2022",
+        "rating":"4.3",
+        "description":"خلال إحدى المغامرات الخاصة بكراش وإيدي، يصبح الثنائي محاصرين في العالم المفقود بينهما يُنقذهما باك وايلد، ويشرع الثلاثي معًا في مهمة لإنقاذ العالم من سيطرة الديناصورات."
     },
     "carousel":[
         {
