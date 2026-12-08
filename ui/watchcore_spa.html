@@ -1279,13 +1279,21 @@
                 }
 
                 if (seasonNum === Number(resume.season)) {
-                    container.scrollRight = 0;
-                    container.scrollBy({
-                        right: 145 * (Number(resume.episode) - 1),
-                        behavior: 'smooth'
-                    });
+                    const targetEpisode = container.querySelector(`.episode[data-ep="${resume.episode}"]`);
+                    
+                    if (targetEpisode) {
+                           requestAnimationFrame(() => {
+                                  targetEpisode.scrollIntoView({
+                                      behavior: 'smooth',
+                                      block: 'nearest',
+                                      inline: 'center'
+                                  });
+                           });
+                   }
+  
+
                 } else {
-                    container.scrollRight = 0;
+                    container.scrollLeft = 0;
                 }
             },
 
