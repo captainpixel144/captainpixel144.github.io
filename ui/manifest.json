@@ -4,6 +4,7 @@
     "watch-tonight-hero":{
         "id":"8",
         "poster":"/data/customMedia/The Ice Age Adventures of Buck Wild.webp",
+        "logo":"/data/customMedia/The Ice Age Adventures of Buck Wild_logo.webp",
         "title":"The Ice Age Adventures of Buck Wild",
         "genre":[
             "Adventure",
